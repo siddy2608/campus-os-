@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${CAMPUSOS_MYSQL_URL:jdbc:mysql://localhost:3306/campusos?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${CAMPUSOS_MYSQL_USERNAME:campusos}
+    password: ${CAMPUSOS_MYSQL_PASSWORD:campusos}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+campusos:
+  jwt:
+    refresh-cookie-secure: false
+  encryption:
+    secret-key: ${CAMPUSOS_ENCRYPTION_KEY:ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzItYnl0ZXM=}
+
+logging:
+  level:
+    com.campusos: DEBUG

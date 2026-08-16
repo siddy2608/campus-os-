@@ -1,0 +1,11 @@
+server:
+  forward-headers-strategy: framework
+
+campusos:
+  jwt:
+    refresh-cookie-secure: true
+
+logging:
+  level:
+    org.springframework.security: WARN
+    com.campusos: INFO

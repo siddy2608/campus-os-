@@ -1,0 +1,84 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: campusos-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: campusos
+      MYSQL_USER: campusos
+      MYSQL_PASSWORD: campusos
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongodb:
+    image: mongo:7
+    container_name: campusos-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: campusos-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: campusos-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: campusos
+      RABBITMQ_DEFAULT_PASS: campusos
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  app:
+    build: .
+    container_name: campusos-app
+    environment:
+      CAMPUSOS_MYSQL_URL: jdbc:mysql://mysql:3306/campusos?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      CAMPUSOS_MYSQL_USERNAME: campusos
+      CAMPUSOS_MYSQL_PASSWORD: campusos
+      CAMPUSOS_MONGODB_URI: mongodb://mongodb:27017/campusos
+      CAMPUSOS_REDIS_HOST: redis
+      CAMPUSOS_RABBITMQ_HOST: rabbitmq
+      CAMPUSOS_RABBITMQ_USERNAME: campusos
+      CAMPUSOS_RABBITMQ_PASSWORD: campusos
+      # ⚠️  CHANGE BOTH SECRETS BEFORE DEPLOYING TO ANY REAL ENVIRONMENT!
+      CAMPUSOS_JWT_SECRET: Y2FtcHVzb3MtZGV2LXNlY3JldC1jaGFuZ2UtaW4tcHJvZHVjdGlvbi0zMi1ieXRlcy1taW4=
+      CAMPUSOS_ENCRYPTION_KEY: ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzItYnl0ZXM=
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+
+volumes:
+  mysql_data:
+  mongo_data:
+  redis_data:
+  rabbitmq_data:

@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${CAMPUSOS_MYSQL_URL:jdbc:mysql://localhost:3306/campusos?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+  data:
+    mongodb:
+      uri: ${CAMPUSOS_MONGODB_URI:mongodb://localhost:27017/campusos}
+    redis:
+      host: ${CAMPUSOS_REDIS_HOST:localhost}
+      port: ${CAMPUSOS_REDIS_PORT:6379}
+
+campusos:
+  jwt:
+    refresh-cookie-secure: false
